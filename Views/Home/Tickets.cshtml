@@ -1,0 +1,167 @@
+﻿@{
+    ViewBag.Title = "Gestion de Tickets";
+}
+
+<div style="margin-top: 20px;">
+
+    <!-- Encabezado -->
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Gestion de Tickets</h2>
+            <a href="/Home/Menu" class="btn btn-default">Volver al Menu</a>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Formulario Insertar/Editar -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card" style="padding:20px; border:1px solid #ddd;">
+                <h4 id="tituloFormulario">Nuevo Ticket</h4>
+                <input type="hidden" id="txtId" />
+                <div class="form-group">
+                    <label>Correlativo</label>
+                    <input type="text" id="txtCorrelativo" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Id Solicitante</label>
+                    <input type="number" id="txtIdSolicitante" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Id Motivo</label>
+                    <input type="number" id="txtIdMotivo" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Estado</label>
+                    <input type="text" id="txtEstado" class="form-control" />
+                </div>
+                <div style="margin-top:15px;">
+                    <button class="btn btn-dark" onclick="guardar()">Guardar</button>
+                    <button class="btn btn-default" onclick="limpiar()">Limpiar</button>
+                </div>
+                <div id="mensaje" class="alert" style="display:none; margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- Tabla de Tickets -->
+        <div class="col-md-8">
+            <table class="table table-bordered table-hover">
+                <thead class="thead-dark" style="background:#343a40; color:white;">
+                    <tr>
+                        <th>ID</th>
+                        <th>Correlativo</th>
+                        <th>Solicitante</th>
+                        <th>Motivo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaTickets"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // URL base de la API
+    var urlApi = 'http://192.168.1.73/API_TICKET-UMG/api/Ticket';
+
+    // Cargar lista al iniciar la pagina
+    window.onload = function () { listar(); };
+
+    // Listar todos los tickets
+    function listar() {
+        fetch(urlApi + '/Listar')
+        .then(r => r.json())
+        .then(data => {
+            var html = '';
+            data.forEach(function (t) {
+                html += '<tr>' +
+                    '<td>' + t.id_ticket + '</td>' +
+                    '<td>' + t.correlativo + '</td>' +
+                    '<td>' + t.id_solicitante + '</td>' +
+                    '<td>' + t.id_motivo + '</td>' +
+                    '<td>' + t.estado + '</td>' +
+                    '<td>' +
+                        '<button class="btn btn-sm btn-warning" onclick="editar(' + t.id_ticket + ')">Editar</button> ' +
+                        '<button class="btn btn-sm btn-danger" onclick="eliminar(' + t.id_ticket + ')">Eliminar</button>' +
+                    '</td>' +
+                '</tr>';
+            });
+            document.getElementById('tablaTickets').innerHTML = html;
+        });
+    }
+
+    // Guardar - Insertar o Editar
+    function guardar() {
+        var id = document.getElementById('txtId').value;
+        var datos = {
+            id_ticket:      parseInt(id) || 0,
+            correlativo:    document.getElementById('txtCorrelativo').value,
+            id_solicitante: parseInt(document.getElementById('txtIdSolicitante').value),
+            id_motivo:      parseInt(document.getElementById('txtIdMotivo').value),
+            estado:         document.getElementById('txtEstado').value
+        };
+
+        // Si tiene id edita, si no inserta
+        var url    = id ? urlApi + '/Editar' : urlApi + '/Insertar';
+        var metodo = id ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datos)
+        })
+        .then(r => r.json())
+        .then(data => {
+            mostrarMensaje(data.mensaje, 'success');
+            limpiar();
+            listar();
+        });
+    }
+
+    // Cargar datos para editar
+    function editar(id) {
+        fetch(urlApi + '/Buscar/' + id)
+        .then(r => r.json())
+        .then(t => {
+            document.getElementById('txtId').value           = t.id_ticket;
+            document.getElementById('txtCorrelativo').value  = t.correlativo;
+            document.getElementById('txtIdSolicitante').value= t.id_solicitante;
+            document.getElementById('txtIdMotivo').value     = t.id_motivo;
+            document.getElementById('txtEstado').value       = t.estado;
+            document.getElementById('tituloFormulario').innerHTML = 'Editar Ticket';
+        });
+    }
+
+    // Eliminar ticket
+    function eliminar(id) {
+        if (confirm('Desea eliminar este ticket?')) {
+            fetch(urlApi + '/Eliminar/' + id, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                mostrarMensaje(data.mensaje, 'danger');
+                listar();
+            });
+        }
+    }
+
+    // Limpiar formulario
+    function limpiar() {
+        document.getElementById('txtId').value            = '';
+        document.getElementById('txtCorrelativo').value   = '';
+        document.getElementById('txtIdSolicitante').value = '';
+        document.getElementById('txtIdMotivo').value      = '';
+        document.getElementById('txtEstado').value        = '';
+        document.getElementById('tituloFormulario').innerHTML = 'Nuevo Ticket';
+    }
+
+    // Mostrar mensajes
+    function mostrarMensaje(texto, tipo) {
+        var div = document.getElementById('mensaje');
+        div.className = 'alert alert-' + tipo;
+        div.innerHTML = texto;
+        div.style.display = 'block';
+        setTimeout(function() { div.style.display = 'none'; }, 3000);
+    }
+</script>

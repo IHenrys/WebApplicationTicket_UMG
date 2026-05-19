@@ -1,0 +1,140 @@
+﻿@{
+    ViewBag.Title = "Gestion de Escritorios Virtuales";
+}
+
+<div style="margin-top: 20px;">
+
+    <!-- Encabezado -->
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Gestion de Escritorios Virtuales</h2>
+            <a href="/Home/Menu" class="btn btn-default">Volver al Menu</a>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulario -->
+        <div class="col-md-4">
+            <div class="card" style="padding:20px; border:1px solid #ddd;">
+                <h4 id="tituloFormulario">Nuevo Escritorio</h4>
+                <input type="hidden" id="txtId" />
+                <div class="form-group">
+                    <label>Nombre PC</label>
+                    <input type="text" id="txtNombrePc" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Id Empleado</label>
+                    <input type="number" id="txtIdEmpleado" class="form-control" />
+                </div>
+                <div style="margin-top:15px;">
+                    <button class="btn btn-dark" onclick="guardar()">Guardar</button>
+                    <button class="btn btn-default" onclick="limpiar()">Limpiar</button>
+                </div>
+                <div id="mensaje" class="alert" style="display:none; margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="col-md-8">
+            <table class="table table-bordered table-hover">
+                <thead style="background:#343a40; color:white;">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre PC</th>
+                        <th>Id Empleado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaEscritorios"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var urlApi = 'http://192.168.1.73/API_TICKET-UMG/api/EscritorioVirtual';
+
+    window.onload = function () { listar(); };
+
+    function listar() {
+        fetch(urlApi + '/Listar')
+        .then(r => r.json())
+        .then(data => {
+            var html = '';
+            data.forEach(function (e) {
+                html += '<tr>' +
+                    '<td>' + e.id_escritorio + '</td>' +
+                    '<td>' + e.nombre_pc + '</td>' +
+                    '<td>' + e.id_empleado + '</td>' +
+                    '<td>' +
+                        '<button class="btn btn-sm btn-warning" onclick="editar(' + e.id_escritorio + ')">Editar</button> ' +
+                        '<button class="btn btn-sm btn-danger" onclick="eliminar(' + e.id_escritorio + ')">Eliminar</button>' +
+                    '</td>' +
+                '</tr>';
+            });
+            document.getElementById('tablaEscritorios').innerHTML = html;
+        });
+    }
+
+    function guardar() {
+        var id = document.getElementById('txtId').value;
+        var datos = {
+            id_escritorio: parseInt(id) || 0,
+            nombre_pc:     document.getElementById('txtNombrePc').value,
+            id_empleado:   parseInt(document.getElementById('txtIdEmpleado').value)
+        };
+
+        var url    = id ? urlApi + '/Editar' : urlApi + '/Insertar';
+        var metodo = id ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datos)
+        })
+        .then(r => r.json())
+        .then(data => {
+            mostrarMensaje(data.mensaje, 'success');
+            limpiar();
+            listar();
+        });
+    }
+
+    function editar(id) {
+        fetch(urlApi + '/Buscar/' + id)
+        .then(r => r.json())
+        .then(e => {
+            document.getElementById('txtId').value          = e.id_escritorio;
+            document.getElementById('txtNombrePc').value    = e.nombre_pc;
+            document.getElementById('txtIdEmpleado').value  = e.id_empleado;
+            document.getElementById('tituloFormulario').innerHTML = 'Editar Escritorio';
+        });
+    }
+
+    function eliminar(id) {
+        if (confirm('Desea eliminar este escritorio?')) {
+            fetch(urlApi + '/Eliminar/' + id, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                mostrarMensaje(data.mensaje, 'danger');
+                listar();
+            });
+        }
+    }
+
+    function limpiar() {
+        document.getElementById('txtId').value         = '';
+        document.getElementById('txtNombrePc').value   = '';
+        document.getElementById('txtIdEmpleado').value = '';
+        document.getElementById('tituloFormulario').innerHTML = 'Nuevo Escritorio';
+    }
+
+    function mostrarMensaje(texto, tipo) {
+        var div = document.getElementById('mensaje');
+        div.className = 'alert alert-' + tipo;
+        div.innerHTML = texto;
+        div.style.display = 'block';
+        setTimeout(function() { div.style.display = 'none'; }, 3000);
+    }
+</script>

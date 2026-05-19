@@ -1,0 +1,129 @@
+﻿@{
+    ViewBag.Title = "Menu Principal";
+}
+
+<div style="margin-top: 30px;">
+
+    <!-- Encabezado del menu -->
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <h2>Sistema de Tickets UMG</h2>
+            <p class="lead">Seleccione una opcion</p>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Tarjetas del menu -->
+    <div class="row" style="margin-top: 20px;">
+
+        <!-- Tickets -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Tickets</h4>
+                    <p>Gestion de tickets del sistema</p>
+                    <a href="/Home/Tickets" class="btn btn-dark">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solicitantes -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Solicitantes</h4>
+                    <p>Gestion de solicitantes</p>
+                    <a href="/Home/Solicitantes" class="btn btn-dark">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empleados -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Empleados</h4>
+                    <p>Gestion de empleados</p>
+                    <a href="/Home/Empleados" class="btn btn-dark">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usuarios -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Usuarios</h4>
+                    <p>Gestion de usuarios</p>
+                    <a href="/Home/Usuarios" class="btn btn-dark">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Motivos de Atencion -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Motivos</h4>
+                    <p>Motivos de atencion</p>
+                    <a href="/Home/Motivos" class="btn btn-dark">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Escritorios Virtuales -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Escritorios</h4>
+                    <p>Escritorios virtuales</p>
+                    <a href="/Home/Escritorios" class="btn btn-dark">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Atenciones -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Atenciones</h4>
+                    <p>Atenciones de tickets</p>
+                    <a href="/Home/Atenciones" class="btn btn-dark">Ingresar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cerrar Sesion -->
+        <!-- Reporte de Tickets -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Reporte Tickets</h4>
+                    <p>Reporte de tickets por solicitante</p>
+                    <a href="/Home/ReporteTickets" class="btn btn-dark">Ver Reporte</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reporte de Atenciones -->
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h4>Reporte Atenciones</h4>
+                    <p>Reporte de atenciones realizadas</p>
+                    <a href="/Home/ReporteAtenciones" class="btn btn-dark">Ver Reporte</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow" style="margin-bottom:20px; border: 2px solid red;">
+                <div class="card-body">
+                    <h4>Cerrar Sesion</h4>
+                    <p>Salir del sistema</p>
+                    <a href="/" class="btn btn-danger">Salir</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

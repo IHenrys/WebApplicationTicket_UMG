@@ -1,0 +1,137 @@
+﻿@{
+    ViewBag.Title = "Gestion de Usuarios";
+}
+
+<div style="margin-top: 20px;">
+
+    <!-- Encabezado -->
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Gestion de Usuarios</h2>
+            <a href="/Home/Menu" class="btn btn-default">Volver al Menu</a>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulario -->
+        <div class="col-md-4">
+            <div class="card" style="padding:20px; border:1px solid #ddd;">
+                <h4 id="tituloFormulario">Nuevo Usuario</h4>
+                <input type="hidden" id="txtId" />
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="txtUsuario" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Contrasena</label>
+                    <input type="password" id="txtContrasena" class="form-control" />
+                </div>
+                <div style="margin-top:15px;">
+                    <button class="btn btn-dark" onclick="guardar()">Guardar</button>
+                    <button class="btn btn-default" onclick="limpiar()">Limpiar</button>
+                </div>
+                <div id="mensaje" class="alert" style="display:none; margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="col-md-8">
+            <table class="table table-bordered table-hover">
+                <thead style="background:#343a40; color:white;">
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaUsuarios"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var urlApi = 'http://192.168.1.73/API_TICKET-UMG/api/Usuario';
+
+    window.onload = function () { listar(); };
+
+    function listar() {
+        fetch(urlApi + '/Listar')
+        .then(r => r.json())
+        .then(data => {
+            var html = '';
+            data.forEach(function (u) {
+                html += '<tr>' +
+                    '<td>' + u.id_usuario + '</td>' +
+                    '<td>' + u.usuario + '</td>' +
+                    '<td>' +
+                        '<button class="btn btn-sm btn-warning" onclick="editar(' + u.id_usuario + ')">Editar</button> ' +
+                        '<button class="btn btn-sm btn-danger" onclick="eliminar(' + u.id_usuario + ')">Eliminar</button>' +
+                    '</td>' +
+                '</tr>';
+            });
+            document.getElementById('tablaUsuarios').innerHTML = html;
+        });
+    }
+
+    function guardar() {
+        var id = document.getElementById('txtId').value;
+        var datos = {
+            id_usuario: parseInt(id) || 0,
+            usuario:    document.getElementById('txtUsuario').value,
+            contrasena: document.getElementById('txtContrasena').value
+        };
+
+        var url    = id ? urlApi + '/Editar' : urlApi + '/Insertar';
+        var metodo = id ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datos)
+        })
+        .then(r => r.json())
+        .then(data => {
+            mostrarMensaje(data.mensaje, 'success');
+            limpiar();
+            listar();
+        });
+    }
+
+    function editar(id) {
+        fetch(urlApi + '/Buscar/' + id)
+        .then(r => r.json())
+        .then(u => {
+            document.getElementById('txtId').value      = u.id_usuario;
+            document.getElementById('txtUsuario').value = u.usuario;
+            document.getElementById('tituloFormulario').innerHTML = 'Editar Usuario';
+        });
+    }
+
+    function eliminar(id) {
+        if (confirm('Desea eliminar este usuario?')) {
+            fetch(urlApi + '/Eliminar/' + id, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                mostrarMensaje(data.mensaje, 'danger');
+                listar();
+            });
+        }
+    }
+
+    function limpiar() {
+        document.getElementById('txtId').value          = '';
+        document.getElementById('txtUsuario').value     = '';
+        document.getElementById('txtContrasena').value  = '';
+        document.getElementById('tituloFormulario').innerHTML = 'Nuevo Usuario';
+    }
+
+    function mostrarMensaje(texto, tipo) {
+        var div = document.getElementById('mensaje');
+        div.className = 'alert alert-' + tipo;
+        div.innerHTML = texto;
+        div.style.display = 'block';
+        setTimeout(function() { div.style.display = 'none'; }, 3000);
+    }
+</script>

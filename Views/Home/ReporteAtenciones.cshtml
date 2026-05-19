@@ -1,0 +1,111 @@
+﻿@{
+    ViewBag.Title = "Reporte de Atenciones";
+}
+
+<style>
+    @@media print {
+        .no-print {
+            display: none;
+        }
+
+        body {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div style="margin-top: 20px;">
+
+    <!-- Encabezado -->
+    <div class="row no-print">
+        <div class="col-md-12">
+            <h2>Reporte de Atenciones</h2>
+            <a href="/Home/Menu" class="btn btn-default">Volver al Menu</a>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Filtro -->
+    <div class="row no-print" style="margin-bottom:20px;">
+        <div class="col-md-4">
+            <div style="padding:15px; border:1px solid #ddd; border-radius:4px;">
+                <h4>Filtrar por Ticket</h4>
+                <div class="form-group">
+                    <label>Id Ticket</label>
+                    <input type="number" id="txtIdTicket" class="form-control" placeholder="Dejar vacio para ver todos" />
+                </div>
+                <div style="margin-top:10px;">
+                    <button class="btn btn-dark" onclick="generarReporte()">Generar Reporte</button>
+                    <button class="btn btn-default" onclick="window.print()">Imprimir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Encabezado del reporte imprimible -->
+    <div style="text-align:center; margin-bottom:20px;">
+        <h3>Sistema de Tickets UMG</h3>
+        <h4>Reporte de Atenciones</h4>
+        <p>Fecha: <span id="fechaReporte"></span></p>
+        <hr />
+    </div>
+
+    <!-- Tabla del reporte -->
+    <table class="table table-bordered" style="width:100%;">
+        <thead style="background:#343a40; color:white;">
+            <tr>
+                <th>ID</th>
+                <th>Id Ticket</th>
+                <th>Id Empleado</th>
+                <th>Fecha Inicio</th>
+                <th>Fecha Fin</th>
+                <th>Observaciones</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoReporte"></tbody>
+    </table>
+
+    <!-- Totales -->
+    <div style="margin-top:10px;">
+        <strong>Total de atenciones: <span id="totalAtenciones">0</span></strong>
+    </div>
+
+</div>
+
+<script>
+    var urlApi = 'http://192.168.1.73/API_TICKET-UMG/api/AtencionTicket';
+
+    // Mostrar fecha actual
+    document.getElementById('fechaReporte').innerHTML = new Date().toLocaleDateString();
+
+    // Cargar todos al inicio
+    window.onload = function () { generarReporte(); };
+
+    function generarReporte() {
+        var idTicket = document.getElementById('txtIdTicket').value;
+
+        fetch(urlApi + '/Listar')
+        .then(r => r.json())
+        .then(data => {
+            // Filtrar por ticket si se especifico
+            if (idTicket != '') {
+                data = data.filter(a => a.id_ticket == idTicket);
+            }
+
+            var html = '';
+            data.forEach(function (a) {
+                html += '<tr>' +
+                    '<td>' + a.id_atencion + '</td>' +
+                    '<td>' + a.id_ticket + '</td>' +
+                    '<td>' + a.id_empleado + '</td>' +
+                    '<td>' + new Date(a.fecha_inicio).toLocaleDateString() + '</td>' +
+                    '<td>' + new Date(a.fecha_fin).toLocaleDateString() + '</td>' +
+                    '<td>' + a.observaciones + '</td>' +
+                '</tr>';
+            });
+
+            document.getElementById('cuerpoReporte').innerHTML = html;
+            document.getElementById('totalAtenciones').innerHTML = data.length;
+        });
+    }
+</script>

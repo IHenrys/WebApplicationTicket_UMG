@@ -1,0 +1,165 @@
+﻿@{
+    ViewBag.Title = "Gestion de Atenciones";
+}
+
+<div style="margin-top: 20px;">
+
+    <!-- Encabezado -->
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Gestion de Atenciones de Ticket</h2>
+            <a href="/Home/Menu" class="btn btn-default">Volver al Menu</a>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulario -->
+        <div class="col-md-4">
+            <div class="card" style="padding:20px; border:1px solid #ddd;">
+                <h4 id="tituloFormulario">Nueva Atencion</h4>
+                <input type="hidden" id="txtId" />
+                <div class="form-group">
+                    <label>Id Ticket</label>
+                    <input type="number" id="txtIdTicket" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Id Empleado</label>
+                    <input type="number" id="txtIdEmpleado" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Fecha Inicio</label>
+                    <input type="datetime-local" id="txtFechaInicio" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Fecha Fin</label>
+                    <input type="datetime-local" id="txtFechaFin" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Observaciones</label>
+                    <textarea id="txtObservaciones" class="form-control" rows="3"></textarea>
+                </div>
+                <div style="margin-top:15px;">
+                    <button class="btn btn-dark" onclick="guardar()">Guardar</button>
+                    <button class="btn btn-default" onclick="limpiar()">Limpiar</button>
+                </div>
+                <div id="mensaje" class="alert" style="display:none; margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="col-md-8">
+            <table class="table table-bordered table-hover">
+                <thead style="background:#343a40; color:white;">
+                    <tr>
+                        <th>ID</th>
+                        <th>Ticket</th>
+                        <th>Empleado</th>
+                        <th>Fecha Inicio</th>
+                        <th>Observaciones</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaAtenciones"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var urlApi = 'http://192.168.1.73/API_TICKET-UMG/api/AtencionTicket';
+
+    window.onload = function () { listar(); };
+
+    function listar() {
+        fetch(urlApi + '/Listar')
+        .then(r => r.json())
+        .then(data => {
+            var html = '';
+            data.forEach(function (a) {
+                html += '<tr>' +
+                    '<td>' + a.id_atencion + '</td>' +
+                    '<td>' + a.id_ticket + '</td>' +
+                    '<td>' + a.id_empleado + '</td>' +
+                    '<td>' + new Date(a.fecha_inicio).toLocaleDateString() + '</td>' +
+                    '<td>' + a.observaciones + '</td>' +
+                    '<td>' +
+                        '<button class="btn btn-sm btn-warning" onclick="editar(' + a.id_atencion + ')">Editar</button> ' +
+                        '<button class="btn btn-sm btn-danger" onclick="eliminar(' + a.id_atencion + ')">Eliminar</button>' +
+                    '</td>' +
+                '</tr>';
+            });
+            document.getElementById('tablaAtenciones').innerHTML = html;
+        });
+    }
+
+    function guardar() {
+        var id = document.getElementById('txtId').value;
+        var datos = {
+            id_atencion:   parseInt(id) || 0,
+            id_ticket:     parseInt(document.getElementById('txtIdTicket').value),
+            id_empleado:   parseInt(document.getElementById('txtIdEmpleado').value),
+            fecha_inicio:  document.getElementById('txtFechaInicio').value,
+            fecha_fin:     document.getElementById('txtFechaFin').value,
+            observaciones: document.getElementById('txtObservaciones').value
+        };
+
+        var url    = id ? urlApi + '/Editar' : urlApi + '/Insertar';
+        var metodo = id ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datos)
+        })
+        .then(r => r.json())
+        .then(data => {
+            mostrarMensaje(data.mensaje, 'success');
+            limpiar();
+            listar();
+        });
+    }
+
+    function editar(id) {
+        fetch(urlApi + '/Buscar/' + id)
+        .then(r => r.json())
+        .then(a => {
+            document.getElementById('txtId').value            = a.id_atencion;
+            document.getElementById('txtIdTicket').value      = a.id_ticket;
+            document.getElementById('txtIdEmpleado').value    = a.id_empleado;
+            document.getElementById('txtFechaInicio').value   = a.fecha_inicio.slice(0,16);
+            document.getElementById('txtFechaFin').value      = a.fecha_fin.slice(0,16);
+            document.getElementById('txtObservaciones').value = a.observaciones;
+            document.getElementById('tituloFormulario').innerHTML = 'Editar Atencion';
+        });
+    }
+
+    function eliminar(id) {
+        if (confirm('Desea eliminar esta atencion?')) {
+            fetch(urlApi + '/Eliminar/' + id, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                mostrarMensaje(data.mensaje, 'danger');
+                listar();
+            });
+        }
+    }
+
+    function limpiar() {
+        document.getElementById('txtId').value            = '';
+        document.getElementById('txtIdTicket').value      = '';
+        document.getElementById('txtIdEmpleado').value    = '';
+        document.getElementById('txtFechaInicio').value   = '';
+        document.getElementById('txtFechaFin').value      = '';
+        document.getElementById('txtObservaciones').value = '';
+        document.getElementById('tituloFormulario').innerHTML = 'Nueva Atencion';
+    }
+
+    function mostrarMensaje(texto, tipo) {
+        var div = document.getElementById('mensaje');
+        div.className = 'alert alert-' + tipo;
+        div.innerHTML = texto;
+        div.style.display = 'block';
+        setTimeout(function() { div.style.display = 'none'; }, 3000);
+    }
+</script>

@@ -1,0 +1,109 @@
+﻿@{
+    ViewBag.Title = "Reporte de Tickets";
+}
+
+<style>
+    @@media print {
+        .no-print {
+            display: none;
+        }
+
+        body {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div style="margin-top: 20px;">
+
+    <!-- Encabezado -->
+    <div class="row no-print">
+        <div class="col-md-12">
+            <h2>Reporte de Tickets</h2>
+            <a href="/Home/Menu" class="btn btn-default">Volver al Menu</a>
+            <hr />
+        </div>
+    </div>
+
+    <!-- Filtro por solicitante -->
+    <div class="row no-print" style="margin-bottom:20px;">
+        <div class="col-md-4">
+            <div style="padding:15px; border:1px solid #ddd; border-radius:4px;">
+                <h4>Filtrar por Solicitante</h4>
+                <div class="form-group">
+                    <label>Id Solicitante</label>
+                    <input type="number" id="txtIdSolicitante" class="form-control" placeholder="Dejar vacio para ver todos" />
+                </div>
+                <div style="margin-top:10px;">
+                    <button class="btn btn-dark" onclick="generarReporte()">Generar Reporte</button>
+                    <button class="btn btn-default" onclick="window.print()">Imprimir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Encabezado del reporte imprimible -->
+    <div style="text-align:center; margin-bottom:20px;">
+        <h3>Sistema de Tickets UMG</h3>
+        <h4>Reporte de Tickets</h4>
+        <p>Fecha: <span id="fechaReporte"></span></p>
+        <hr />
+    </div>
+
+    <!-- Tabla del reporte -->
+    <table class="table table-bordered" id="tablaReporte" style="width:100%;">
+        <thead style="background:#343a40; color:white;">
+            <tr>
+                <th>ID</th>
+                <th>Correlativo</th>
+                <th>Id Solicitante</th>
+                <th>Id Motivo</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoReporte"></tbody>
+    </table>
+
+    <!-- Totales -->
+    <div style="margin-top:10px;">
+        <strong>Total de tickets: <span id="totalTickets">0</span></strong>
+    </div>
+
+</div>
+
+<script>
+    var urlApi = 'http://192.168.1.73/API_TICKET-UMG/api/Ticket';
+    //var urlApi = 'https://localhost:44302/api/Ticket';
+    // Mostrar fecha actual
+    document.getElementById('fechaReporte').innerHTML = new Date().toLocaleDateString();
+
+    // Cargar todos al inicio
+    window.onload = function () { generarReporte(); };
+
+    function generarReporte() {
+        var idSolicitante = document.getElementById('txtIdSolicitante').value;
+
+        fetch(urlApi + '/Listar')
+        .then(r => r.json())
+        .then(data => {
+            // Filtrar por solicitante si se especifico
+            if (idSolicitante != '') {
+                data = data.filter(t => t.id_solicitante == idSolicitante);
+            }
+
+            var html = '';
+            data.forEach(function (t) {
+                html += '<tr>' +
+                    '<td>' + t.id_ticket + '</td>' +
+                    '<td>' + t.correlativo + '</td>' +
+                    '<td>' + t.id_solicitante + '</td>' +
+                    '<td>' + t.id_motivo + '</td>' +
+                    '<td>' + t.estado + '</td>' +
+                '</tr>';
+            });
+
+            document.getElementById('cuerpoReporte').innerHTML = html;
+            document.getElementById('totalTickets').innerHTML = data.length;
+        });
+    }
+</script>
